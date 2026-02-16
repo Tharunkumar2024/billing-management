@@ -1,0 +1,3 @@
+"""
+Billing System - FastAPI Application.
+"""

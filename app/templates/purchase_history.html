@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Purchase History{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Purchase History</h2>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <!-- Search by Email -->
+    <form method="GET" action="/purchases" style="margin-bottom: 20px;">
+        <div class="inline-group">
+            <div class="form-group">
+                <label for="email">Customer Email</label>
+                <input type="email" id="email" name="email"
+                       value="{{ search_email }}"
+                       placeholder="Enter customer email to search purchases"
+                       required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="height: 42px;">
+                Search
+            </button>
+        </div>
+    </form>
+
+    {% if search_email %}
+    <hr class="separator">
+
+    {% if purchases %}
+    <h3 style="margin-bottom: 15px; color: #555;">
+        Purchases for: <span style="color: #3498db;">{{ search_email }}</span>
+        ({{ purchases|length }} found)
+    </h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Bill #</th>
+                <th>Date</th>
+                <th>Net Amount (₹)</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for purchase in purchases %}
+            <tr>
+                <td>#{{ purchase.id }}</td>
+                <td>{{ purchase.created_at.strftime('%Y-%m-%d %H:%M') if purchase.created_at else 'N/A' }}</td>
+                <td>₹{{ "%.2f"|format(purchase.rounded_net_price) }}</td>
+                <td>
+                    <a href="/purchases/{{ purchase.id }}" class="btn btn-primary" style="padding: 5px 15px; font-size: 0.85rem;">
+                        View Details
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-error">
+        No purchases found for <strong>{{ search_email }}</strong>.
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

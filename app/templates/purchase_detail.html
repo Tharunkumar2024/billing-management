@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Purchase Detail - Bill #{{ bill.id }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Purchase Detail - Invoice #{{ bill.id }}</h2>
+
+    <!-- Customer Info -->
+    <div class="form-group">
+        <label>Customer Email</label>
+        <p style="padding: 10px; background: #f8f9fa; border-radius: 5px;">{{ bill.customer_email }}</p>
+    </div>
+
+    <div class="form-group">
+        <label>Date</label>
+        <p style="padding: 10px; background: #f8f9fa; border-radius: 5px;">
+            {{ bill.created_at.strftime('%Y-%m-%d %H:%M') if bill.created_at else 'N/A' }}
+        </p>
+    </div>
+
+    <hr class="separator">
+
+    <!-- Bill Items Table -->
+    <h3 style="margin-bottom: 15px; color: #2c3e50;">Items Purchased</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product ID</th>
+                <th>Unit Price</th>
+                <th>Quantity</th>
+                <th>Purchase Price</th>
+                <th>Tax %</th>
+                <th>Tax Amount</th>
+                <th>Total Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in bill.items %}
+            <tr>
+                <td>{{ item.product_id }}</td>
+                <td>₹{{ "%.2f"|format(item.unit_price) }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ "%.2f"|format(item.purchase_price) }}</td>
+                <td>{{ "%.1f"|format(item.tax_percentage) }}%</td>
+                <td>₹{{ "%.2f"|format(item.tax_amount) }}</td>
+                <td>₹{{ "%.2f"|format(item.total_price) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <hr class="separator">
+
+    <!-- Summary -->
+    <div class="summary-box">
+        <p><strong>Total price without tax:</strong> ₹{{ "%.2f"|format(bill.total_without_tax) }}</p>
+        <p><strong>Total tax payable:</strong> ₹{{ "%.2f"|format(bill.total_tax) }}</p>
+        <p><strong>Net price:</strong> ₹{{ "%.2f"|format(bill.net_price) }}</p>
+        <p><strong>Rounded net price:</strong> ₹{{ "%.2f"|format(bill.rounded_net_price) }}</p>
+        <p><strong>Cash paid:</strong> ₹{{ "%.2f"|format(bill.cash_paid) }}</p>
+        <p style="font-size: 1.1rem; color: #27ae60;">
+            <strong>Balance given to customer:</strong> ₹{{ "%.2f"|format(bill.balance) }}
+        </p>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+        <a href="/purchases?email={{ bill.customer_email }}" class="btn btn-secondary">
+            ← Back to Purchase History
+        </a>
+        <a href="/" class="btn btn-primary">New Bill</a>
+    </div>
+</div>
+{% endblock %}
